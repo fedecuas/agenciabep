@@ -1,0 +1,806 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Plano Arquitectónico – Mini Agencia de Autos Blindados</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0b0e;
+    --surface: #111318;
+    --border: #1e2229;
+    --accent: #c8a84b;
+    --accent2: #4b7ec8;
+    --text: #e8eaf0;
+    --muted: #6b7280;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Mono', monospace;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 24px 16px 48px;
+  }
+  header { text-align: center; margin-bottom: 28px; }
+  .header-tag { font-size: 10px; letter-spacing: 0.3em; color: var(--accent); text-transform: uppercase; margin-bottom: 6px; }
+  h1 { font-family: 'Bebas Neue', sans-serif; font-size: clamp(28px,5vw,52px); letter-spacing: 0.06em; line-height:1; }
+  h1 span { color: var(--accent); }
+  .subtitle { font-size: 11px; color: var(--muted); letter-spacing: 0.2em; margin-top: 5px; }
+  .tabs {
+    display: flex; gap: 2px;
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 8px; padding: 3px; margin-bottom: 20px;
+  }
+  .tab {
+    font-family: 'DM Mono', monospace; font-size: 11px; letter-spacing: 0.12em;
+    padding: 8px 18px; border-radius: 6px; border: none;
+    background: transparent; color: var(--muted); cursor: pointer; transition: all 0.22s;
+    text-transform: uppercase;
+  }
+  .tab.active { background: var(--accent); color: #0a0b0e; font-weight: 500; }
+  .plan-wrapper {
+    width: 100%; max-width: 1060px;
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 12px; padding: 20px;
+  }
+  .plan-title-bar {
+    display: flex; justify-content: space-between; align-items: flex-start;
+    margin-bottom: 16px; padding-bottom: 12px; border-bottom: 1px solid var(--border);
+  }
+  .plan-label { font-family: 'Bebas Neue', sans-serif; font-size: 17px; letter-spacing: 0.1em; color: var(--accent); }
+  .plan-meta { font-size: 10px; color: var(--muted); letter-spacing: 0.15em; text-align: right; }
+  svg { width: 100%; height: auto; display: block; }
+  .floor-panel { display: none; }
+  .floor-panel.active { display: block; }
+  .legend {
+    display: flex; flex-wrap: wrap; gap: 14px;
+    margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--border);
+  }
+  .legend-item { display: flex; align-items: center; gap: 7px; font-size: 10px; letter-spacing: 0.12em; color: var(--muted); text-transform: uppercase; }
+  .legend-swatch { width: 13px; height: 13px; border-radius: 3px; border: 1px solid rgba(255,255,255,0.1); flex-shrink:0; }
+  .specs-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(160px,1fr)); gap: 10px; margin-top: 20px; width:100%; max-width:1060px; }
+  .spec-card { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 13px 15px; }
+  .spec-label { font-size: 9px; letter-spacing: 0.22em; color: var(--muted); text-transform: uppercase; margin-bottom: 5px; }
+  .spec-value { font-family: 'Bebas Neue', sans-serif; font-size: 22px; color: var(--accent); letter-spacing: 0.05em; }
+  .spec-unit { font-size: 11px; color: var(--muted); margin-left: 2px; font-family: 'DM Mono', monospace; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-tag">Plano Arquitectónico · Escala Indicativa</div>
+  <h1>AGENCIA <span>BLINDADOS</span></h1>
+  <div class="subtitle">Terreno 27.65 × 33 m = 912 m² · Construcción 250 m² · Dos Plantas</div>
+</header>
+
+<div class="tabs">
+  <button class="tab active" onclick="switchTab('sitio',this)">Plano de Sitio – Terreno</button>
+  <button class="tab" onclick="switchTab('pb',this)">Planta Baja – Showroom</button>
+  <button class="tab" onclick="switchTab('pa',this)">Planta Alta – Oficinas</button>
+</div>
+
+<div class="plan-wrapper">
+  <div class="plan-title-bar">
+    <div>
+      <div class="plan-label" id="plan-label">PLANO DE SITIO – POLÍGONO DEL TERRENO</div>
+      <div style="font-size:9px;color:var(--muted);margin-top:3px;letter-spacing:0.15em">TERRENO: 27.65 × 33.00 m · 912 m² · ESC 1:200</div>
+    </div>
+    <div class="plan-meta">NIVEL ±0.00<br>NORTE ↑</div>
+  </div>
+
+  <!-- PLANO DE SITIO -->
+  <div class="floor-panel active" id="fp-sitio">
+    <svg viewBox="0 0 900 800" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <pattern id="sg" width="18" height="18" patternUnits="userSpaceOnUse">
+          <path d="M18 0L0 0 0 18" fill="none" stroke="#14161c" stroke-width="0.5"/>
+        </pattern>
+        <pattern id="sg5" width="90" height="90" patternUnits="userSpaceOnUse">
+          <path d="M90 0L0 0 0 90" fill="none" stroke="#1a1d24" stroke-width="1"/>
+        </pattern>
+        <marker id="aL" markerWidth="7" markerHeight="7" refX="7" refY="3.5" orient="auto"><path d="M7,0 L0,3.5 L7,7" fill="none" stroke="#c8a84b" stroke-width="1.2"/></marker>
+        <marker id="aR" markerWidth="7" markerHeight="7" refX="0" refY="3.5" orient="auto"><path d="M0,0 L7,3.5 L0,7" fill="none" stroke="#c8a84b" stroke-width="1.2"/></marker>
+        <marker id="aU" markerWidth="7" markerHeight="7" refX="3.5" refY="7" orient="auto"><path d="M0,7 L3.5,0 L7,7" fill="none" stroke="#c8a84b" stroke-width="1.2"/></marker>
+        <marker id="aD" markerWidth="7" markerHeight="7" refX="3.5" refY="0" orient="auto"><path d="M0,0 L3.5,7 L7,0" fill="none" stroke="#c8a84b" stroke-width="1.2"/></marker>
+        <pattern id="hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+          <line x1="0" y1="0" x2="0" y2="8" stroke="#1a2a14" stroke-width="1.5"/>
+        </pattern>
+      </defs>
+
+      <rect width="900" height="800" fill="#0a0b0e"/>
+      <rect width="900" height="800" fill="url(#sg)"/>
+      <rect width="900" height="800" fill="url(#sg5)" opacity="0.6"/>
+
+      <!-- CALLE -->
+      <rect x="0" y="690" width="900" height="50" fill="#0d0f14"/>
+      <text x="450" y="712" fill="#1e2535" font-family="DM Mono" font-size="10" text-anchor="middle" letter-spacing="4">C  A  L  L  E  /  V  Í  A  P  Ú  B  L  I  C  A</text>
+      <line x1="0" y1="690" x2="900" y2="690" stroke="#1e2535" stroke-width="1.5" stroke-dasharray="12,6"/>
+
+      <!-- POLÍGONO TERRENO
+           Escala: 1m = 18px
+           27.65m = 497.7px ≈ 498px
+           33m    = 594px
+           Origen: x=130 (izq), frente (sur) en y=684, fondo (norte) en y=90
+           Esquinas:
+             V1 (N-W) = 130, 90
+             V2 (N-E) = 628, 90
+             V3 (S-E) = 628, 684
+             V4 (S-W) = 130, 684
+      -->
+      <!-- Relleno área libre -->
+      <rect x="130" y="90" width="498" height="594" fill="url(#hatch)" opacity="0.7"/>
+      <rect x="130" y="90" width="498" height="594" fill="#0d1a08" opacity="0.4"/>
+      <!-- Borde terreno -->
+      <rect x="130" y="90" width="498" height="594" fill="none" stroke="#5a8040" stroke-width="2.5"/>
+
+      <!-- Vértices -->
+      <circle cx="130" cy="90"  r="5.5" fill="#c8a84b" stroke="#0a0b0e" stroke-width="1.5"/>
+      <circle cx="628" cy="90"  r="5.5" fill="#c8a84b" stroke="#0a0b0e" stroke-width="1.5"/>
+      <circle cx="628" cy="684" r="5.5" fill="#c8a84b" stroke="#0a0b0e" stroke-width="1.5"/>
+      <circle cx="130" cy="684" r="5.5" fill="#c8a84b" stroke="#0a0b0e" stroke-width="1.5"/>
+      <!-- Labels vértices -->
+      <text x="117" y="87"  fill="#c8a84b" font-family="DM Mono" font-size="9" text-anchor="end">V1</text>
+      <text x="641" y="87"  fill="#c8a84b" font-family="DM Mono" font-size="9">V2</text>
+      <text x="641" y="689" fill="#c8a84b" font-family="DM Mono" font-size="9">V3</text>
+      <text x="117" y="689" fill="#c8a84b" font-family="DM Mono" font-size="9" text-anchor="end">V4</text>
+
+      <!-- =====================================================
+           ZONA FOOD TRUCK (lado derecho, desde x=520 a x=628)
+           Escala: 1m = 18px
+           Food truck retrocede 5m desde la calle
+           · Barras (counters) entre food truck y calle: y=594–684
+           · Food truck contenedor: y=558–594
+           · Caseta vigilancia ampliada 5×4m (90×72px): y=486–558
+           ===================================================== -->
+
+      <!-- ÁREA BARRAS / COUNTER (5m desde calle) -->
+      <rect x="520" y="594" width="108" height="90" fill="rgba(90,140,50,0.07)" stroke="#3a6020" stroke-width="1" stroke-dasharray="4,3" rx="2"/>
+      <!-- Barra norte (adosada al food truck, ancho total) -->
+      <rect x="524" y="596" width="100" height="14" fill="#1c2a10" stroke="#4a7030" stroke-width="1" rx="1"/>
+      <text x="574" y="607" fill="#5a8030" font-family="DM Mono" font-size="7" text-anchor="middle" letter-spacing="1">BARRA ALTA · 6 m</text>
+      <!-- Bancos barra norte -->
+      <rect x="530" y="612" width="8" height="5" fill="#243018" stroke="#3a5020" stroke-width="0.7" rx="1"/>
+      <rect x="542" y="612" width="8" height="5" fill="#243018" stroke="#3a5020" stroke-width="0.7" rx="1"/>
+      <rect x="554" y="612" width="8" height="5" fill="#243018" stroke="#3a5020" stroke-width="0.7" rx="1"/>
+      <rect x="566" y="612" width="8" height="5" fill="#243018" stroke="#3a5020" stroke-width="0.7" rx="1"/>
+      <rect x="578" y="612" width="8" height="5" fill="#243018" stroke="#3a5020" stroke-width="0.7" rx="1"/>
+      <rect x="590" y="612" width="8" height="5" fill="#243018" stroke="#3a5020" stroke-width="0.7" rx="1"/>
+      <rect x="602" y="612" width="8" height="5" fill="#243018" stroke="#3a5020" stroke-width="0.7" rx="1"/>
+      <!-- Barra sur (cerca de la calle) -->
+      <rect x="524" y="656" width="100" height="14" fill="#1c2a10" stroke="#4a7030" stroke-width="1" rx="1"/>
+      <text x="574" y="667" fill="#5a8030" font-family="DM Mono" font-size="7" text-anchor="middle" letter-spacing="1">BARRA BAJA · 6 m</text>
+      <!-- Bancos barra sur (hacia la calle) -->
+      <rect x="530" y="672" width="8" height="5" fill="#243018" stroke="#3a5020" stroke-width="0.7" rx="1"/>
+      <rect x="542" y="672" width="8" height="5" fill="#243018" stroke="#3a5020" stroke-width="0.7" rx="1"/>
+      <rect x="554" y="672" width="8" height="5" fill="#243018" stroke="#3a5020" stroke-width="0.7" rx="1"/>
+      <rect x="566" y="672" width="8" height="5" fill="#243018" stroke="#3a5020" stroke-width="0.7" rx="1"/>
+      <rect x="578" y="672" width="8" height="5" fill="#243018" stroke="#3a5020" stroke-width="0.7" rx="1"/>
+      <rect x="590" y="672" width="8" height="5" fill="#243018" stroke="#3a5020" stroke-width="0.7" rx="1"/>
+      <rect x="602" y="672" width="8" height="5" fill="#243018" stroke="#3a5020" stroke-width="0.7" rx="1"/>
+      <!-- Etiqueta zona barras -->
+      <text x="574" y="640" fill="#4a7030" font-family="DM Mono" font-size="7" text-anchor="middle" letter-spacing="1">ZONA BARRAS · 5 m</text>
+
+      <!-- FOOD TRUCK CONTENEDOR (6×2m = 108×36px) retirado 5m de calle -->
+      <rect x="520" y="558" width="108" height="36" fill="#1a2810" stroke="#5a8030" stroke-width="1.5" rx="2"/>
+      <line x1="538" y1="558" x2="538" y2="594" stroke="#2a3818" stroke-width="0.8"/>
+      <line x1="556" y1="558" x2="556" y2="594" stroke="#2a3818" stroke-width="0.8"/>
+      <line x1="574" y1="558" x2="574" y2="594" stroke="#2a3818" stroke-width="0.8"/>
+      <line x1="592" y1="558" x2="592" y2="594" stroke="#2a3818" stroke-width="0.8"/>
+      <line x1="610" y1="558" x2="610" y2="594" stroke="#2a3818" stroke-width="0.8"/>
+      <!-- Ventanilla de servicio sur -->
+      <rect x="548" y="590" width="52" height="4" fill="rgba(90,160,50,0.55)" stroke="#5a9030" stroke-width="0.8"/>
+      <text x="574" y="572" fill="#6a9050" font-family="Bebas Neue" font-size="10" text-anchor="middle" letter-spacing="1">FOOD TRUCK</text>
+      <text x="574" y="584" fill="#4a6a30" font-family="DM Mono" font-size="7.5" text-anchor="middle">6.00 × 2.00 m</text>
+
+      <!-- CASETA VIGILANCIA AMPLIADA 5×4m (90×72px)
+           x: 520 a 610  ·  y: 486 a 558
+           Incluye: zona guardia, cama/descanso, baño
+      -->
+      <rect x="520" y="486" width="90" height="72" fill="#16181a" stroke="#4a5058" stroke-width="1.5" rx="2"/>
+      <!-- División interior: zona guardia + zona descanso + baño -->
+      <!-- Zona guardia (izq) -->
+      <rect x="520" y="486" width="40" height="72" fill="#181c20" stroke="#2a3038" stroke-width="0.8"/>
+      <!-- Escritorio guardia -->
+      <rect x="525" y="500" width="28" height="18" fill="#1e2530" stroke="#2a3548" stroke-width="0.8" rx="1"/>
+      <!-- Silla guardia -->
+      <ellipse cx="540" cy="530" rx="7" ry="6" fill="#1a2028" stroke="#2a3038" stroke-width="0.7"/>
+      <!-- Monitor -->
+      <rect x="529" y="502" width="12" height="9" fill="rgba(75,126,200,0.25)" stroke="#2a3548" stroke-width="0.5" rx="1"/>
+      <text x="540" y="496" fill="#4a6080" font-family="DM Mono" font-size="6" text-anchor="middle">GUARDIA</text>
+      <!-- Zona descanso (der) -->
+      <rect x="560" y="486" width="50" height="50" fill="#14161a" stroke="#2a3038" stroke-width="0.8"/>
+      <!-- Cama -->
+      <rect x="564" y="492" width="42" height="20" fill="#1a1e28" stroke="#2a3040" stroke-width="1" rx="2"/>
+      <rect x="564" y="492" width="10" height="20" fill="#222838" stroke="#2a3040" stroke-width="0.5" rx="1"/>
+      <text x="585" y="508" fill="#3a4050" font-family="DM Mono" font-size="6" text-anchor="middle">CAMA</text>
+      <!-- Baño pequeño -->
+      <rect x="560" y="536" width="50" height="22" fill="#121418" stroke="#2a3038" stroke-width="0.8"/>
+      <ellipse cx="578" cy="547" rx="7" ry="5" fill="none" stroke="#2a3548" stroke-width="0.8"/>
+      <text x="590" y="548" fill="#2a3848" font-family="DM Mono" font-size="6">WC</text>
+      <!-- Puerta caseta sur -->
+      <rect x="534" y="554" width="14" height="4" fill="none" stroke="#4a5058" stroke-width="1"/>
+      <path d="M534,554 Q534,558 541,558" fill="none" stroke="#4a5058" stroke-width="0.7" stroke-dasharray="2,2"/>
+      <!-- Ventanas caseta -->
+      <rect x="522" y="488" width="10" height="7" fill="rgba(75,126,200,0.15)" stroke="#3a4048" stroke-width="0.7"/>
+      <rect x="562" y="488" width="10" height="7" fill="rgba(75,126,200,0.15)" stroke="#3a4048" stroke-width="0.7"/>
+      <!-- Label -->
+      <text x="565" y="482" fill="#5a6878" font-family="DM Mono" font-size="7.5" text-anchor="middle" letter-spacing="1">CASETA VIGILANCIA 5×4m</text>
+
+      <!-- Cotas zona food truck -->
+      <line x1="515" y1="594" x2="515" y2="684" stroke="#c8a84b" stroke-width="0.7" marker-start="url(#aU)" marker-end="url(#aD)" opacity="0.7"/>
+      <text x="510" y="642" fill="#c8a84b" font-family="DM Mono" font-size="7" text-anchor="end">5m · barras</text>
+      <line x1="515" y1="558" x2="515" y2="594" stroke="#c8a84b" stroke-width="0.7" marker-start="url(#aU)" marker-end="url(#aD)" opacity="0.7"/>
+      <text x="510" y="579" fill="#c8a84b" font-family="DM Mono" font-size="7" text-anchor="end">2m</text>
+      <line x1="515" y1="486" x2="515" y2="558" stroke="#c8a84b" stroke-width="0.7" marker-start="url(#aU)" marker-end="url(#aD)" opacity="0.7"/>
+      <text x="510" y="526" fill="#c8a84b" font-family="DM Mono" font-size="7" text-anchor="end">4m · caseta</text>
+
+      <!-- ACCESO AUTOS (5m=90px): x=430 a 520 · y=648 a 684 -->
+      <rect x="430" y="648" width="90" height="36" fill="rgba(200,168,75,0.05)" stroke="#c8a84b" stroke-width="1" stroke-dasharray="4,3"/>
+      <line x1="475" y1="680" x2="475" y2="654" stroke="#c8a84b" stroke-width="1.8" marker-end="url(#aU)" opacity="0.8"/>
+      <text x="475" y="645" fill="#c8a84b" font-family="DM Mono" font-size="8.5" text-anchor="middle">↑ ACCESO 5m</text>
+
+      <!-- AGENCIA (16.65m=300px × ~14m=252px) -->
+      <rect x="130" y="396" width="300" height="252" fill="rgba(75,126,200,0.07)" stroke="#4b7ec8" stroke-width="2"/>
+      <!-- Fachada vidrio sur -->
+      <rect x="130" y="636" width="300" height="12" fill="rgba(75,126,200,0.4)" stroke="#4b7ec8" stroke-width="1.5"/>
+      <line x1="178" y1="636" x2="178" y2="648" stroke="#4b7ec8" stroke-width="0.7" opacity="0.6"/>
+      <line x1="226" y1="636" x2="226" y2="648" stroke="#4b7ec8" stroke-width="0.7" opacity="0.6"/>
+      <line x1="274" y1="636" x2="274" y2="648" stroke="#4b7ec8" stroke-width="0.7" opacity="0.6"/>
+      <line x1="322" y1="636" x2="322" y2="648" stroke="#4b7ec8" stroke-width="0.7" opacity="0.6"/>
+      <line x1="370" y1="636" x2="370" y2="648" stroke="#4b7ec8" stroke-width="0.7" opacity="0.6"/>
+      <line x1="418" y1="636" x2="418" y2="648" stroke="#4b7ec8" stroke-width="0.7" opacity="0.6"/>
+      <!-- Muros concreto agencia -->
+      <rect x="130" y="396" width="10" height="252" fill="#3a3f4a" stroke="#5a6070" stroke-width="0.8"/>
+      <rect x="420" y="396" width="10" height="252" fill="#3a3f4a" stroke="#5a6070" stroke-width="0.8"/>
+      <rect x="130" y="396" width="300" height="10" fill="#3a3f4a" stroke="#5a6070" stroke-width="0.8"/>
+      <!-- Acceso trasero a la agencia (puerta norte) -->
+      <rect x="220" y="396" width="60" height="8" fill="rgba(75,126,200,0.4)" stroke="#4b7ec8" stroke-width="1"/>
+      <text x="250" y="394" fill="#4b7ec8" font-family="DM Mono" font-size="6.5" text-anchor="middle">ACCESO TRASERO</text>
+      <!-- Etiqueta agencia -->
+      <text x="280" y="500" fill="rgba(75,126,200,0.55)" font-family="Bebas Neue" font-size="28" text-anchor="middle" letter-spacing="5">AGENCIA</text>
+      <text x="280" y="522" fill="rgba(75,126,200,0.35)" font-family="DM Mono" font-size="9" text-anchor="middle" letter-spacing="2">2 PLANTAS · 250 m²</text>
+
+      <!-- Línea separadora área libre / agencia -->
+      <line x1="130" y1="396" x2="628" y2="396" stroke="#2a4020" stroke-width="1" stroke-dasharray="6,4"/>
+
+      <!-- =====================================================
+           ÁREA LIBRE TRASERA con:
+           · Camino de acceso posterior (clientes)
+           · Cajones de estacionamiento (9 cajones ~2.5×5m)
+           · Área verde residual
+           Zona: x=130–628, y=90–396  (17m de fondo)
+           ===================================================== -->
+
+      <!-- CAMINO DE ACCESO TRASERO (circulación clientes)
+           Corre a lo largo del muro norte de la agencia con vuelta al fondo del terreno
+           Ancho 4m (72px), de x=130 a x=628 en y=396–468 aprox
+           + Rampa/entrada desde colindancia norte: carril central x=340–430, y=90–180
+      -->
+      <!-- Pavimento del camino de acceso (franja horizontal junto a muro trasero agencia) -->
+      <rect x="130" y="330" width="390" height="66" fill="#131820" stroke="none" opacity="0.8"/>
+      <rect x="130" y="330" width="390" height="66" fill="none" stroke="#2a3848" stroke-width="1" stroke-dasharray="none"/>
+      <!-- Líneas de carril -->
+      <line x1="130" y1="363" x2="520" y2="363" stroke="#c8a84b" stroke-width="0.8" stroke-dasharray="12,6" opacity="0.5"/>
+      <!-- Flechas dirección circulación -->
+      <line x1="350" y1="355" x2="180" y2="355" stroke="#c8a84b" stroke-width="1" marker-end="url(#aL)" opacity="0.5"/>
+      <line x1="200" y1="371" x2="370" y2="371" stroke="#c8a84b" stroke-width="1" marker-end="url(#aR)" opacity="0.5"/>
+      <text x="320" y="348" fill="#3a5070" font-family="DM Mono" font-size="7" text-anchor="middle" letter-spacing="1">CIRCULACIÓN CLIENTES · 3.5 m</text>
+
+      <!-- Sin portón trasero - colindancia norte cerrada -->
+
+      <!-- =====================================================
+           CAJONES DE ESTACIONAMIENTO
+           Cajón estándar: 2.5m × 5m = 45px × 90px
+           Zona izquierda: x=140–310, y=108–306 → 2 filas × 4 cajones
+           Zona derecha (junto caseta): x=430–520, y=108–306
+           ===================================================== -->
+
+      <!-- FILA A: cajones izquierda (paralelos al lado oeste) -->
+      <!-- Cajón A1 -->
+      <rect x="143" y="114" width="45" height="90" fill="#0f1620" stroke="#2a3848" stroke-width="1" rx="1"/>
+      <line x1="143" y1="159" x2="188" y2="159" stroke="#2a3848" stroke-width="0.5" stroke-dasharray="2,2"/>
+      <text x="165" y="152" fill="#2a4060" font-family="DM Mono" font-size="6.5" text-anchor="middle" transform="rotate(-90,165,152)">A1</text>
+      <!-- Símbolo auto A1 -->
+      <rect x="148" y="122" width="35" height="54" fill="#141c2a" stroke="#2a3848" stroke-width="0.8" rx="2"/>
+      <rect x="153" y="130" width="25" height="30" fill="#0f1520" stroke="#2a3548" stroke-width="0.5" rx="1"/>
+
+      <!-- Cajón A2 -->
+      <rect x="143" y="204" width="45" height="90" fill="#0f1620" stroke="#2a3848" stroke-width="1" rx="1"/>
+      <line x1="143" y1="249" x2="188" y2="249" stroke="#2a3848" stroke-width="0.5" stroke-dasharray="2,2"/>
+      <text x="165" y="242" fill="#2a4060" font-family="DM Mono" font-size="6.5" text-anchor="middle" transform="rotate(-90,165,242)">A2</text>
+      <rect x="148" y="212" width="35" height="54" fill="#141c2a" stroke="#2a3848" stroke-width="0.8" rx="2"/>
+      <rect x="153" y="220" width="25" height="30" fill="#0f1520" stroke="#2a3548" stroke-width="0.5" rx="1"/>
+
+      <!-- FILA B (segunda fila, frente a fila A) -->
+      <!-- Cajón B1 -->
+      <rect x="193" y="114" width="45" height="90" fill="#0f1620" stroke="#2a3848" stroke-width="1" rx="1"/>
+      <line x1="193" y1="159" x2="238" y2="159" stroke="#2a3848" stroke-width="0.5" stroke-dasharray="2,2"/>
+      <text x="215" y="152" fill="#2a4060" font-family="DM Mono" font-size="6.5" text-anchor="middle" transform="rotate(-90,215,152)">B1</text>
+      <rect x="198" y="122" width="35" height="54" fill="#141c2a" stroke="#2a3848" stroke-width="0.8" rx="2"/>
+      <rect x="203" y="130" width="25" height="30" fill="#0f1520" stroke="#2a3548" stroke-width="0.5" rx="1"/>
+
+      <!-- Cajón B2 -->
+      <rect x="193" y="204" width="45" height="90" fill="#0f1620" stroke="#2a3848" stroke-width="1" rx="1"/>
+      <line x1="193" y1="249" x2="238" y2="249" stroke="#2a3848" stroke-width="0.5" stroke-dasharray="2,2"/>
+      <text x="215" y="242" fill="#2a4060" font-family="DM Mono" font-size="6.5" text-anchor="middle" transform="rotate(-90,215,242)">B2</text>
+      <rect x="198" y="212" width="35" height="54" fill="#141c2a" stroke="#2a3848" stroke-width="0.8" rx="2"/>
+      <rect x="203" y="220" width="25" height="30" fill="#0f1520" stroke="#2a3548" stroke-width="0.5" rx="1"/>
+
+      <!-- FILA C (derecha del carril central, x=385) -->
+      <!-- Cajón C1 -->
+      <rect x="385" y="114" width="45" height="90" fill="#0f1620" stroke="#2a3848" stroke-width="1" rx="1"/>
+      <line x1="385" y1="159" x2="430" y2="159" stroke="#2a3848" stroke-width="0.5" stroke-dasharray="2,2"/>
+      <text x="407" y="152" fill="#2a4060" font-family="DM Mono" font-size="6.5" text-anchor="middle" transform="rotate(-90,407,152)">C1</text>
+      <rect x="390" y="122" width="35" height="54" fill="#141c2a" stroke="#2a3848" stroke-width="0.8" rx="2"/>
+      <rect x="395" y="130" width="25" height="30" fill="#0f1520" stroke="#2a3548" stroke-width="0.5" rx="1"/>
+
+      <!-- Cajón C2 -->
+      <rect x="385" y="204" width="45" height="90" fill="#0f1620" stroke="#2a3848" stroke-width="1" rx="1"/>
+      <line x1="385" y1="249" x2="430" y2="249" stroke="#2a3848" stroke-width="0.5" stroke-dasharray="2,2"/>
+      <text x="407" y="242" fill="#2a4060" font-family="DM Mono" font-size="6.5" text-anchor="middle" transform="rotate(-90,407,242)">C2</text>
+      <rect x="390" y="212" width="35" height="54" fill="#141c2a" stroke="#2a3848" stroke-width="0.8" rx="2"/>
+      <rect x="395" y="220" width="25" height="30" fill="#0f1520" stroke="#2a3548" stroke-width="0.5" rx="1"/>
+
+      <!-- FILA D -->
+      <!-- Cajón D1 -->
+      <rect x="435" y="114" width="45" height="90" fill="#0f1620" stroke="#2a3848" stroke-width="1" rx="1"/>
+      <line x1="435" y1="159" x2="480" y2="159" stroke="#2a3848" stroke-width="0.5" stroke-dasharray="2,2"/>
+      <text x="457" y="152" fill="#2a4060" font-family="DM Mono" font-size="6.5" text-anchor="middle" transform="rotate(-90,457,152)">D1</text>
+      <rect x="440" y="122" width="35" height="54" fill="#141c2a" stroke="#2a3848" stroke-width="0.8" rx="2"/>
+      <rect x="445" y="130" width="25" height="30" fill="#0f1520" stroke="#2a3548" stroke-width="0.5" rx="1"/>
+
+      <!-- Cajón D2 -->
+      <rect x="435" y="204" width="45" height="90" fill="#0f1620" stroke="#2a3848" stroke-width="1" rx="1"/>
+      <line x1="435" y1="249" x2="480" y2="249" stroke="#2a3848" stroke-width="0.5" stroke-dasharray="2,2"/>
+      <text x="457" y="242" fill="#2a4060" font-family="DM Mono" font-size="6.5" text-anchor="middle" transform="rotate(-90,457,242)">D2</text>
+      <rect x="440" y="212" width="35" height="54" fill="#141c2a" stroke="#2a3848" stroke-width="0.8" rx="2"/>
+      <rect x="445" y="220" width="25" height="30" fill="#0f1520" stroke="#2a3548" stroke-width="0.5" rx="1"/>
+
+      <!-- Cajón E1 (extra junto a caseta, x=485) -->
+      <rect x="485" y="114" width="45" height="90" fill="#0f1620" stroke="#2a3848" stroke-width="1" rx="1"/>
+      <line x1="485" y1="159" x2="530" y2="159" stroke="#2a3848" stroke-width="0.5" stroke-dasharray="2,2"/>
+      <text x="507" y="152" fill="#2a4060" font-family="DM Mono" font-size="6.5" text-anchor="middle" transform="rotate(-90,507,152)">E1</text>
+      <rect x="490" y="122" width="35" height="54" fill="#141c2a" stroke="#2a3848" stroke-width="0.8" rx="2"/>
+      <rect x="495" y="130" width="25" height="30" fill="#0f1520" stroke="#2a3548" stroke-width="0.5" rx="1"/>
+
+      <!-- Etiqueta estacionamiento -->
+      <text x="280" y="310" fill="#1e3050" font-family="Bebas Neue" font-size="14" text-anchor="middle" letter-spacing="3">ESTACIONAMIENTO · 9 CAJONES</text>
+      <text x="280" y="324" fill="#162540" font-family="DM Mono" font-size="7.5" text-anchor="middle">CAJÓN 2.5 × 5.0 m c/u</text>
+
+      <!-- Área verde residual (esquinas) -->
+      <rect x="130" y="108" width="13" height="222" fill="rgba(30,60,15,0.4)" stroke="#1a3010" stroke-width="0.5"/>
+      <rect x="535" y="108" width="13" height="222" fill="rgba(30,60,15,0.4)" stroke="#1a3010" stroke-width="0.5"/>
+
+      <!-- ===== COTAS TERRENO ===== -->
+      <!-- Frente total -->
+      <line x1="130" y1="716" x2="628" y2="716" stroke="#c8a84b" stroke-width="1.2" marker-start="url(#aL)" marker-end="url(#aR)"/>
+      <text x="379" y="733" fill="#c8a84b" font-family="DM Mono" font-size="12" text-anchor="middle" font-weight="500">27.65 m</text>
+      <!-- Fondo total (lado derecho) -->
+      <line x1="656" y1="90" x2="656" y2="684" stroke="#c8a84b" stroke-width="1.2" marker-start="url(#aU)" marker-end="url(#aD)"/>
+      <text x="674" y="392" fill="#c8a84b" font-family="DM Mono" font-size="12" text-anchor="start" transform="rotate(90,674,392)" dominant-baseline="middle">33.00 m</text>
+
+      <!-- Sub-cotas frente -->
+      <line x1="130" y1="704" x2="430" y2="704" stroke="#c8a84b" stroke-width="0.8" marker-start="url(#aL)" marker-end="url(#aR)" opacity="0.75"/>
+      <text x="280" y="701" fill="#c8a84b" font-family="DM Mono" font-size="9" text-anchor="middle" opacity="0.85">16.65 m · Agencia</text>
+      <line x1="430" y1="704" x2="520" y2="704" stroke="#c8a84b" stroke-width="0.8" marker-start="url(#aL)" marker-end="url(#aR)" opacity="0.75"/>
+      <text x="475" y="701" fill="#c8a84b" font-family="DM Mono" font-size="9" text-anchor="middle" opacity="0.85">5.00 m</text>
+      <line x1="520" y1="704" x2="628" y2="704" stroke="#c8a84b" stroke-width="0.8" marker-start="url(#aL)" marker-end="url(#aR)" opacity="0.75"/>
+      <text x="574" y="701" fill="#c8a84b" font-family="DM Mono" font-size="9" text-anchor="middle" opacity="0.85">6.00 m</text>
+
+      <!-- Sub-cotas fondo -->
+      <line x1="644" y1="90"  x2="644" y2="396" stroke="#c8a84b" stroke-width="0.7" marker-start="url(#aU)" marker-end="url(#aD)" opacity="0.6"/>
+      <text x="642" y="246" fill="#2a4820" font-family="DM Mono" font-size="8" text-anchor="end" opacity="0.8" transform="rotate(-90,642,246)">~17 m LIBRE</text>
+      <line x1="644" y1="396" x2="644" y2="648" stroke="#c8a84b" stroke-width="0.7" marker-start="url(#aU)" marker-end="url(#aD)" opacity="0.6"/>
+      <text x="642" y="526" fill="#4b7ec8" font-family="DM Mono" font-size="8" text-anchor="end" opacity="0.8" transform="rotate(-90,642,526)">~14 m AGENCIA</text>
+      <line x1="644" y1="648" x2="644" y2="684" stroke="#c8a84b" stroke-width="0.7" marker-start="url(#aU)" marker-end="url(#aD)" opacity="0.6"/>
+      <text x="642" y="668" fill="#4a6a30" font-family="DM Mono" font-size="7" text-anchor="end" opacity="0.8" transform="rotate(-90,642,668)">2m</text>
+
+      <!-- Colindancias -->
+      <text x="379" y="80"  fill="#3a5a28" font-family="DM Mono" font-size="9" text-anchor="middle" letter-spacing="2">COLINDANCIA NORTE · 27.65 m</text>
+      <text x="379" y="680" fill="#3a5a28" font-family="DM Mono" font-size="9" text-anchor="middle" letter-spacing="2">FRENTE · CALLE · 27.65 m</text>
+      <text x="118" y="390" fill="#3a5a28" font-family="DM Mono" font-size="9" text-anchor="middle" transform="rotate(-90,118,390)" letter-spacing="1">COLINDANCIA OTE · 33.00 m</text>
+      <text x="640" y="390" fill="#3a5a28" font-family="DM Mono" font-size="9" text-anchor="start" transform="rotate(90,640,390)" letter-spacing="1">COLINDANCIA PTE · 33.00 m</text>
+
+      <!-- NORTE -->
+      <g transform="translate(820,50)">
+        <circle cx="20" cy="20" r="18" fill="none" stroke="#2a3040" stroke-width="1"/>
+        <path d="M20,4 L25,20 L20,16 L15,20 Z" fill="#c8a84b"/>
+        <path d="M20,36 L25,20 L20,24 L15,20 Z" fill="#3a4050"/>
+        <text x="20" y="10" fill="#c8a84b" font-family="Bebas Neue" font-size="10" text-anchor="middle">N</text>
+      </g>
+
+      <!-- ESCALA GRÁFICA -->
+      <g transform="translate(130,756)">
+        <line x1="0" y1="0" x2="180" y2="0" stroke="#c8a84b" stroke-width="1.5"/>
+        <line x1="0"   y1="-4" x2="0"   y2="4" stroke="#c8a84b" stroke-width="1.5"/>
+        <line x1="90"  y1="-3" x2="90"  y2="3" stroke="#c8a84b" stroke-width="1"/>
+        <line x1="180" y1="-4" x2="180" y2="4" stroke="#c8a84b" stroke-width="1.5"/>
+        <rect x="0" y="-4" width="45" height="4" fill="#c8a84b" opacity="0.6"/>
+        <rect x="90" y="-4" width="45" height="4" fill="#c8a84b" opacity="0.6"/>
+        <text x="0"   y="14" fill="#c8a84b" font-family="DM Mono" font-size="8">0</text>
+        <text x="83"  y="14" fill="#c8a84b" font-family="DM Mono" font-size="8">5 m</text>
+        <text x="170" y="14" fill="#c8a84b" font-family="DM Mono" font-size="8">10 m</text>
+        <text x="68" y="-8" fill="#8a9090" font-family="DM Mono" font-size="7" text-anchor="middle">ESC 1:200 (aprox)</text>
+      </g>
+
+      <!-- Sello -->
+      <rect x="670" y="748" width="208" height="42" fill="#111318" stroke="#1e2229" stroke-width="1" rx="3"/>
+      <text x="774" y="764" fill="#c8a84b" font-family="Bebas Neue" font-size="12" text-anchor="middle" letter-spacing="2">AGENCIA BLINDADOS</text>
+      <text x="774" y="776" fill="#6b7280" font-family="DM Mono" font-size="8" text-anchor="middle">PLANO DE SITIO · 27.65 × 33 m</text>
+      <text x="774" y="786" fill="#4a5060" font-family="DM Mono" font-size="7" text-anchor="middle">ÁREA TOTAL: 912 m² · ESC 1:200</text>
+    </svg>
+  </div>
+
+  <!-- PLANTA BAJA -->
+  <div class="floor-panel" id="fp-pb">
+    <svg viewBox="0 0 860 660" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <pattern id="gbg" width="18" height="18" patternUnits="userSpaceOnUse"><path d="M18 0L0 0 0 18" fill="none" stroke="#14161c" stroke-width="0.5"/></pattern>
+        <marker id="bL" markerWidth="7" markerHeight="7" refX="7" refY="3.5" orient="auto"><path d="M7,0 L0,3.5 L7,7" fill="none" stroke="#c8a84b" stroke-width="1.2"/></marker>
+        <marker id="bR" markerWidth="7" markerHeight="7" refX="0" refY="3.5" orient="auto"><path d="M0,0 L7,3.5 L0,7" fill="none" stroke="#c8a84b" stroke-width="1.2"/></marker>
+        <marker id="bU" markerWidth="7" markerHeight="7" refX="3.5" refY="7" orient="auto"><path d="M0,7 L3.5,0 L7,7" fill="none" stroke="#c8a84b" stroke-width="1.2"/></marker>
+        <marker id="bD" markerWidth="7" markerHeight="7" refX="3.5" refY="0" orient="auto"><path d="M0,0 L3.5,7 L7,0" fill="none" stroke="#c8a84b" stroke-width="1.2"/></marker>
+        <linearGradient id="glassG" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#4b7ec8" stop-opacity="0.1"/>
+          <stop offset="100%" stop-color="#4b7ec8" stop-opacity="0.03"/>
+        </linearGradient>
+        <linearGradient id="concG" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stop-color="#2a2d35"/>
+          <stop offset="100%" stop-color="#3a3f4a"/>
+        </linearGradient>
+        <pattern id="hatch2" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+          <line x1="0" y1="0" x2="0" y2="8" stroke="#1a2a14" stroke-width="1.5"/>
+        </pattern>
+      </defs>
+      <rect width="860" height="660" fill="#0a0b0e"/>
+      <rect width="860" height="660" fill="url(#gbg)"/>
+
+      <!-- Calle -->
+      <rect x="0" y="590" width="860" height="35" fill="#0d0f14"/>
+      <text x="430" y="609" fill="#1e2535" font-family="DM Mono" font-size="9" text-anchor="middle" letter-spacing="4">C A L L E</text>
+
+      <!-- Terreno completo (referencia) -->
+      <rect x="110" y="100" width="553" height="484" fill="url(#hatch2)" opacity="0.35"/>
+      <rect x="110" y="100" width="553" height="484" fill="none" stroke="#2a4018" stroke-width="1.5" stroke-dasharray="8,5"/>
+
+      <!-- Línea ref frente terreno -->
+      <line x1="110" y1="584" x2="663" y2="584" stroke="#2a4018" stroke-width="1" stroke-dasharray="5,4"/>
+      <text x="386" y="595" fill="#2a4018" font-family="DM Mono" font-size="8" text-anchor="middle">— LÍM. TERRENO: 27.65 m —</text>
+
+      <!-- Acceso vehículos (5m=100px): x=443–543, mismo nivel frente que agencia y=532–584 -->
+      <rect x="443" y="532" width="100" height="52" fill="rgba(200,168,75,0.05)" stroke="#c8a84b" stroke-width="1" stroke-dasharray="4,3"/>
+      <line x1="493" y1="578" x2="493" y2="544" stroke="#c8a84b" stroke-width="1.8" marker-end="url(#bU)" opacity="0.8"/>
+      <line x1="468" y1="578" x2="468" y2="550" stroke="#c8a84b" stroke-width="0.8" opacity="0.35" stroke-dasharray="3,2"/>
+      <line x1="518" y1="578" x2="518" y2="550" stroke="#c8a84b" stroke-width="0.8" opacity="0.35" stroke-dasharray="3,2"/>
+      <text x="493" y="528" fill="#c8a84b" font-family="DM Mono" font-size="8" text-anchor="middle">ACCESO · 5 m</text>
+
+      <!-- Food Truck contenedor (6m=120px): x=543–663, alineado al frente y=532–584 -->
+      <rect x="543" y="532" width="120" height="52" fill="#1a2810" stroke="#5a8030" stroke-width="1.5" rx="2"/>
+      <line x1="567" y1="532" x2="567" y2="584" stroke="#2a3818" stroke-width="0.8"/>
+      <line x1="591" y1="532" x2="591" y2="584" stroke="#2a3818" stroke-width="0.8"/>
+      <line x1="615" y1="532" x2="615" y2="584" stroke="#2a3818" stroke-width="0.8"/>
+      <line x1="639" y1="532" x2="639" y2="584" stroke="#2a3818" stroke-width="0.8"/>
+      <text x="603" y="554" fill="#6a9050" font-family="Bebas Neue" font-size="10" text-anchor="middle" letter-spacing="1">FOOD TRUCK</text>
+      <text x="603" y="567" fill="#4a6a30" font-family="DM Mono" font-size="7" text-anchor="middle">6.00 × 2.00 m</text>
+      <!-- Ventanilla servicio sur -->
+      <rect x="567" y="580" width="60" height="4" fill="rgba(90,160,50,0.5)" stroke="#5a9030" stroke-width="0.8"/>
+
+      <!-- AGENCIA: x=110 a 443 (333px=16.65m) · y=300 a 544 (244px≈12.2m) -->
+      <rect x="122" y="312" width="309" height="232" fill="url(#glassG)"/>
+
+      <!-- Muros concreto -->
+      <rect x="110" y="300" width="12" height="244" fill="url(#concG)" stroke="#5a6070" stroke-width="1"/>
+      <rect x="431" y="300" width="12" height="244" fill="url(#concG)" stroke="#5a6070" stroke-width="1"/>
+      <rect x="110" y="300" width="333" height="12" fill="url(#concG)" stroke="#5a6070" stroke-width="1"/>
+      <!-- Fachada vidrio -->
+      <rect x="110" y="532" width="333" height="12" fill="rgba(75,126,200,0.38)" stroke="#4b7ec8" stroke-width="2"/>
+      <line x1="155" y1="532" x2="155" y2="544" stroke="#4b7ec8" stroke-width="0.7" opacity="0.6"/>
+      <line x1="200" y1="532" x2="200" y2="544" stroke="#4b7ec8" stroke-width="0.7" opacity="0.6"/>
+      <line x1="245" y1="532" x2="245" y2="544" stroke="#4b7ec8" stroke-width="0.7" opacity="0.6"/>
+      <line x1="290" y1="532" x2="290" y2="544" stroke="#4b7ec8" stroke-width="0.7" opacity="0.6"/>
+      <line x1="335" y1="532" x2="335" y2="544" stroke="#4b7ec8" stroke-width="0.7" opacity="0.6"/>
+      <line x1="380" y1="532" x2="380" y2="544" stroke="#4b7ec8" stroke-width="0.7" opacity="0.6"/>
+      <line x1="425" y1="532" x2="425" y2="544" stroke="#4b7ec8" stroke-width="0.7" opacity="0.6"/>
+      <text x="276" y="529" fill="#4b7ec8" font-family="DM Mono" font-size="7.5" text-anchor="middle" letter-spacing="1">MURO CORTINA · VIDRIO TEMPLADO</text>
+
+      <!-- Columnas -->
+      <rect x="168" y="356" width="14" height="14" fill="#4a5060" stroke="#6a7080" stroke-width="1"/>
+      <rect x="310" y="356" width="14" height="14" fill="#4a5060" stroke="#6a7080" stroke-width="1"/>
+      <rect x="168" y="468" width="14" height="14" fill="#4a5060" stroke="#6a7080" stroke-width="1"/>
+      <rect x="310" y="468" width="14" height="14" fill="#4a5060" stroke="#6a7080" stroke-width="1"/>
+      <text x="175" y="376" fill="#6a7080" font-family="DM Mono" font-size="7" text-anchor="middle">C1</text>
+      <text x="317" y="376" fill="#6a7080" font-family="DM Mono" font-size="7" text-anchor="middle">C2</text>
+      <text x="175" y="488" fill="#6a7080" font-family="DM Mono" font-size="7" text-anchor="middle">C3</text>
+      <text x="317" y="488" fill="#6a7080" font-family="DM Mono" font-size="7" text-anchor="middle">C4</text>
+
+      <!-- Recepción -->
+      <rect x="120" y="484" width="110" height="40" fill="#1a2535" stroke="#2a3a55" stroke-width="1" rx="2"/>
+      <rect x="120" y="484" width="110" height="6" fill="#2a3a55"/>
+      <text x="175" y="506" fill="#4b7ec8" font-family="DM Mono" font-size="9" text-anchor="middle" letter-spacing="1">RECEPCIÓN</text>
+
+      <!-- WC PB -->
+      <rect x="120" y="312" width="46" height="46" fill="#141820" stroke="#2a3040" stroke-width="1"/>
+      <text x="143" y="338" fill="#4a5060" font-family="DM Mono" font-size="8" text-anchor="middle">WC</text>
+      <ellipse cx="143" cy="348" rx="7" ry="4.5" fill="none" stroke="#3a4050" stroke-width="0.8"/>
+
+      <!-- Escaleras PB -->
+      <rect x="388" y="312" width="43" height="60" fill="#1e2230" stroke="#3a4050" stroke-width="1"/>
+      <line x1="388" y1="312" x2="431" y2="372" stroke="#3a4050" stroke-width="0.8" stroke-dasharray="3,2"/>
+      <line x1="431" y1="312" x2="388" y2="372" stroke="#3a4050" stroke-width="0.8" stroke-dasharray="3,2"/>
+      <text x="409" y="340" fill="#5a6070" font-family="DM Mono" font-size="8" text-anchor="middle">ESC</text>
+      <text x="409" y="351" fill="#5a6070" font-family="DM Mono" font-size="8" text-anchor="middle">↑ P2</text>
+
+      <!-- Camionetas -->
+      <rect x="130" y="370" width="108" height="56" fill="#1a2030" stroke="#3a4558" stroke-width="1.5" rx="4"/>
+      <rect x="147" y="377" width="74" height="42" fill="#0f1520" stroke="#2a3548" stroke-width="0.8" rx="2"/>
+      <line x1="184" y1="377" x2="184" y2="419" stroke="#2a3548" stroke-width="0.8"/>
+      <text x="184" y="402" fill="#3a5070" font-family="DM Mono" font-size="8" text-anchor="middle">SUV 1</text>
+
+      <rect x="258" y="370" width="108" height="56" fill="#1a2030" stroke="#3a4558" stroke-width="1.5" rx="4"/>
+      <rect x="275" y="377" width="74" height="42" fill="#0f1520" stroke="#2a3548" stroke-width="0.8" rx="2"/>
+      <line x1="312" y1="377" x2="312" y2="419" stroke="#2a3548" stroke-width="0.8"/>
+      <text x="312" y="402" fill="#3a5070" font-family="DM Mono" font-size="8" text-anchor="middle">SUV 2</text>
+
+      <rect x="130" y="460" width="108" height="56" fill="#1a2030" stroke="#3a4558" stroke-width="1.5" rx="4"/>
+      <rect x="147" y="467" width="74" height="42" fill="#0f1520" stroke="#2a3548" stroke-width="0.8" rx="2"/>
+      <line x1="184" y1="467" x2="184" y2="509" stroke="#2a3548" stroke-width="0.8"/>
+      <text x="184" y="492" fill="#3a5070" font-family="DM Mono" font-size="8" text-anchor="middle">SUV 3</text>
+
+      <rect x="258" y="460" width="108" height="56" fill="#1a2030" stroke="#3a4558" stroke-width="1.5" rx="4"/>
+      <rect x="275" y="467" width="74" height="42" fill="#0f1520" stroke="#2a3548" stroke-width="0.8" rx="2"/>
+      <line x1="312" y1="467" x2="312" y2="509" stroke="#2a3548" stroke-width="0.8"/>
+      <text x="312" y="492" fill="#3a5070" font-family="DM Mono" font-size="8" text-anchor="middle">SUV 4</text>
+
+      <!-- Exhibición estrella -->
+      <rect x="378" y="400" width="46" height="78" fill="#1a2535" stroke="#4b7ec8" stroke-width="1.5" rx="3"/>
+      <rect x="384" y="407" width="34" height="64" fill="#0f1520" stroke="#2a3548" stroke-width="0.8" rx="2"/>
+      <text x="401" y="440" fill="#4b7ec8" font-family="DM Mono" font-size="6.5" text-anchor="middle">EXHIB.</text>
+      <text x="401" y="450" fill="#4b7ec8" font-family="DM Mono" font-size="6.5" text-anchor="middle">ESTELAR</text>
+
+      <!-- Etiqueta showroom -->
+      <text x="276" y="332" fill="rgba(75,126,200,0.4)" font-family="Bebas Neue" font-size="15" text-anchor="middle" letter-spacing="4">SHOWROOM · CAMIONETAS BLINDADAS</text>
+
+      <!-- Área libre trasera (referencia) -->
+      <text x="386" y="200" fill="#1e3010" font-family="Bebas Neue" font-size="16" text-anchor="middle" letter-spacing="3">ÁREA LIBRE</text>
+      <text x="386" y="220" fill="#182a0c" font-family="DM Mono" font-size="8" text-anchor="middle">~17 m disponibles · Estacionamiento / Área verde</text>
+
+      <!-- COTAS PB -->
+      <line x1="110" y1="558" x2="443" y2="558" stroke="#c8a84b" stroke-width="0.9" marker-start="url(#bL)" marker-end="url(#bR)"/>
+      <text x="276" y="555" fill="#c8a84b" font-family="DM Mono" font-size="9" text-anchor="middle">16.65 m</text>
+      <line x1="443" y1="558" x2="543" y2="558" stroke="#c8a84b" stroke-width="0.9" marker-start="url(#bL)" marker-end="url(#bR)"/>
+      <text x="493" y="555" fill="#c8a84b" font-family="DM Mono" font-size="9" text-anchor="middle">5.00 m</text>
+      <line x1="543" y1="558" x2="663" y2="558" stroke="#c8a84b" stroke-width="0.9" marker-start="url(#bL)" marker-end="url(#bR)"/>
+      <text x="603" y="555" fill="#c8a84b" font-family="DM Mono" font-size="9" text-anchor="middle">6.00 m</text>
+      <line x1="110" y1="568" x2="663" y2="568" stroke="#c8a84b" stroke-width="0.6" opacity="0.4" marker-start="url(#bL)" marker-end="url(#bR)"/>
+      <text x="386" y="579" fill="#c8a84b" font-family="DM Mono" font-size="8" text-anchor="middle" opacity="0.6">FRENTE TOTAL TERRENO: 27.65 m</text>
+
+      <line x1="80" y1="300" x2="80" y2="544" stroke="#c8a84b" stroke-width="0.9" marker-start="url(#bU)" marker-end="url(#bD)"/>
+      <text x="72" y="425" fill="#c8a84b" font-family="DM Mono" font-size="9" text-anchor="middle" transform="rotate(-90,72,425)">~12 m</text>
+
+      <!-- Norte -->
+      <g transform="translate(800,30)">
+        <circle cx="20" cy="20" r="18" fill="none" stroke="#2a3040" stroke-width="1"/>
+        <path d="M20,4 L25,20 L20,16 L15,20 Z" fill="#c8a84b"/>
+        <path d="M20,36 L25,20 L20,24 L15,20 Z" fill="#3a4050"/>
+        <text x="20" y="10" fill="#c8a84b" font-family="Bebas Neue" font-size="10" text-anchor="middle">N</text>
+      </g>
+
+      <!-- Escala -->
+      <g transform="translate(110,626)">
+        <line x1="0" y1="0" x2="160" y2="0" stroke="#c8a84b" stroke-width="1.5"/>
+        <line x1="0"   y1="-4" x2="0"   y2="4" stroke="#c8a84b" stroke-width="1.5"/>
+        <line x1="80"  y1="-3" x2="80"  y2="3" stroke="#c8a84b" stroke-width="1"/>
+        <line x1="160" y1="-4" x2="160" y2="4" stroke="#c8a84b" stroke-width="1.5"/>
+        <rect x="0" y="-4" width="40" height="4" fill="#c8a84b" opacity="0.5"/>
+        <rect x="80" y="-4" width="40" height="4" fill="#c8a84b" opacity="0.5"/>
+        <text x="0"   y="13" fill="#c8a84b" font-family="DM Mono" font-size="8">0</text>
+        <text x="74"  y="13" fill="#c8a84b" font-family="DM Mono" font-size="8">4 m</text>
+        <text x="150" y="13" fill="#c8a84b" font-family="DM Mono" font-size="8">8 m</text>
+        <text x="58" y="-8" fill="#8a9090" font-family="DM Mono" font-size="7" text-anchor="middle">ESC 1:160 (aprox)</text>
+      </g>
+
+      <!-- Sello -->
+      <rect x="680" y="616" width="160" height="32" fill="#111318" stroke="#1e2229" stroke-width="1" rx="3"/>
+      <text x="760" y="630" fill="#c8a84b" font-family="Bebas Neue" font-size="11" text-anchor="middle" letter-spacing="2">AGENCIA BLINDADOS</text>
+      <text x="760" y="641" fill="#6b7280" font-family="DM Mono" font-size="8" text-anchor="middle">PB · SHOWROOM · ESC 1:160</text>
+    </svg>
+  </div>
+
+  <!-- PLANTA ALTA -->
+  <div class="floor-panel" id="fp-pa">
+    <svg viewBox="0 0 860 660" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <pattern id="gbg3" width="18" height="18" patternUnits="userSpaceOnUse"><path d="M18 0L0 0 0 18" fill="none" stroke="#14161c" stroke-width="0.5"/></pattern>
+        <marker id="cL" markerWidth="7" markerHeight="7" refX="7" refY="3.5" orient="auto"><path d="M7,0 L0,3.5 L7,7" fill="none" stroke="#c8a84b" stroke-width="1.2"/></marker>
+        <marker id="cR" markerWidth="7" markerHeight="7" refX="0" refY="3.5" orient="auto"><path d="M0,0 L7,3.5 L0,7" fill="none" stroke="#c8a84b" stroke-width="1.2"/></marker>
+        <marker id="cU" markerWidth="7" markerHeight="7" refX="3.5" refY="7" orient="auto"><path d="M0,7 L3.5,0 L7,7" fill="none" stroke="#c8a84b" stroke-width="1.2"/></marker>
+        <marker id="cD" markerWidth="7" markerHeight="7" refX="3.5" refY="0" orient="auto"><path d="M0,0 L3.5,7 L7,0" fill="none" stroke="#c8a84b" stroke-width="1.2"/></marker>
+        <linearGradient id="offG" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#c8a84b" stop-opacity="0.08"/>
+          <stop offset="100%" stop-color="#c8a84b" stop-opacity="0.02"/>
+        </linearGradient>
+        <linearGradient id="concG3" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stop-color="#2a2d35"/>
+          <stop offset="100%" stop-color="#3a3f4a"/>
+        </linearGradient>
+        <linearGradient id="glassG3" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#4b7ec8" stop-opacity="0.1"/>
+          <stop offset="100%" stop-color="#4b7ec8" stop-opacity="0.02"/>
+        </linearGradient>
+      </defs>
+      <rect width="860" height="660" fill="#0a0b0e"/>
+      <rect width="860" height="660" fill="url(#gbg3)"/>
+
+      <!-- Misma huella: x=110 a 443, y=300 a 544 -->
+      <rect x="122" y="312" width="309" height="232" fill="url(#glassG3)"/>
+
+      <!-- Muros perimetrales -->
+      <rect x="110" y="300" width="12" height="244" fill="url(#concG3)" stroke="#5a6070" stroke-width="1"/>
+      <rect x="431" y="300" width="12" height="244" fill="url(#concG3)" stroke="#5a6070" stroke-width="1"/>
+      <rect x="110" y="300" width="333" height="12" fill="url(#concG3)" stroke="#5a6070" stroke-width="1"/>
+      <!-- Balaustrada vidrio frente -->
+      <rect x="110" y="532" width="333" height="12" fill="rgba(75,126,200,0.3)" stroke="#4b7ec8" stroke-width="1.5"/>
+      <line x1="155" y1="532" x2="155" y2="544" stroke="#4b7ec8" stroke-width="0.7" opacity="0.5"/>
+      <line x1="200" y1="532" x2="200" y2="544" stroke="#4b7ec8" stroke-width="0.7" opacity="0.5"/>
+      <line x1="245" y1="532" x2="245" y2="544" stroke="#4b7ec8" stroke-width="0.7" opacity="0.5"/>
+      <line x1="290" y1="532" x2="290" y2="544" stroke="#4b7ec8" stroke-width="0.7" opacity="0.5"/>
+      <line x1="335" y1="532" x2="335" y2="544" stroke="#4b7ec8" stroke-width="0.7" opacity="0.5"/>
+      <line x1="380" y1="532" x2="380" y2="544" stroke="#4b7ec8" stroke-width="0.7" opacity="0.5"/>
+      <line x1="425" y1="532" x2="425" y2="544" stroke="#4b7ec8" stroke-width="0.7" opacity="0.5"/>
+      <text x="276" y="529" fill="#4b7ec8" font-family="DM Mono" font-size="7" text-anchor="middle" letter-spacing="1">BALAUSTRADA · VIDRIO TEMPLADO</text>
+
+      <!-- Muro divisorio oficinas/terraza (a ~6m del fondo) -->
+      <rect x="110" y="420" width="333" height="10" fill="#3a3f4a" stroke="#5a6070" stroke-width="1"/>
+      <!-- Ventanas en muro divisorio -->
+      <rect x="155" y="420" width="55" height="10" fill="rgba(75,126,200,0.3)" stroke="#4b7ec8" stroke-width="1"/>
+      <rect x="260" y="420" width="55" height="10" fill="rgba(75,126,200,0.3)" stroke="#4b7ec8" stroke-width="1"/>
+      <rect x="365" y="420" width="55" height="10" fill="rgba(75,126,200,0.3)" stroke="#4b7ec8" stroke-width="1"/>
+
+      <!-- Zona oficinas relleno -->
+      <rect x="122" y="312" width="309" height="108" fill="url(#offG)"/>
+
+      <!-- Columnas -->
+      <rect x="168" y="348" width="14" height="14" fill="#4a5060" stroke="#6a7080" stroke-width="1"/>
+      <rect x="310" y="348" width="14" height="14" fill="#4a5060" stroke="#6a7080" stroke-width="1"/>
+      <rect x="168" y="392" width="14" height="14" fill="#4a5060" stroke="#6a7080" stroke-width="1"/>
+      <rect x="310" y="392" width="14" height="14" fill="#4a5060" stroke="#6a7080" stroke-width="1"/>
+
+      <!-- OFICINA 1 DIRECCIÓN -->
+      <rect x="122" y="312" width="108" height="108" fill="rgba(200,168,75,0.04)" stroke="#3a4050" stroke-width="1"/>
+      <text x="176" y="360" fill="#c8a84b" font-family="DM Mono" font-size="9" text-anchor="middle">DIRECCIÓN</text>
+      <text x="176" y="372" fill="#c8a84b" font-family="DM Mono" font-size="9" text-anchor="middle">GENERAL</text>
+      <rect x="135" y="382" width="68" height="30" fill="#1a1e28" stroke="#2a3040" stroke-width="1" rx="2"/>
+      <ellipse cx="187" cy="397" rx="9" ry="8" fill="#1a2030" stroke="#2a3040" stroke-width="0.8"/>
+      <rect x="220" y="312" width="8" height="20" fill="none" stroke="#3a4050" stroke-width="1"/>
+      <path d="M228,312 Q228,332 220,332" fill="none" stroke="#3a4050" stroke-width="0.8" stroke-dasharray="2,2"/>
+
+      <!-- OFICINA 2 VENTAS -->
+      <rect x="230" y="312" width="108" height="108" fill="rgba(200,168,75,0.03)" stroke="#3a4050" stroke-width="1"/>
+      <text x="284" y="360" fill="#c8a84b" font-family="DM Mono" font-size="9" text-anchor="middle">VENTAS</text>
+      <rect x="244" y="326" width="50" height="30" fill="#1a1e28" stroke="#2a3040" stroke-width="1" rx="2"/>
+      <rect x="244" y="376" width="50" height="30" fill="#1a1e28" stroke="#2a3040" stroke-width="1" rx="2"/>
+      <rect x="306" y="326" width="26" height="22" fill="#1a1e28" stroke="#2a3040" stroke-width="1" rx="1"/>
+      <rect x="328" y="312" width="8" height="20" fill="none" stroke="#3a4050" stroke-width="1"/>
+      <path d="M336,312 Q336,332 328,332" fill="none" stroke="#3a4050" stroke-width="0.8" stroke-dasharray="2,2"/>
+
+      <!-- SALA JUNTAS -->
+      <rect x="338" y="312" width="93" height="108" fill="rgba(75,126,200,0.05)" stroke="#3a4050" stroke-width="1"/>
+      <text x="384" y="356" fill="#4b7ec8" font-family="DM Mono" font-size="8" text-anchor="middle">SALA</text>
+      <text x="384" y="367" fill="#4b7ec8" font-family="DM Mono" font-size="8" text-anchor="middle">JUNTAS</text>
+      <ellipse cx="384" cy="393" rx="32" ry="22" fill="#1a1e28" stroke="#2a3040" stroke-width="1"/>
+      <ellipse cx="354" cy="393" rx="6" ry="5" fill="#141820" stroke="#2a3040" stroke-width="0.7"/>
+      <ellipse cx="365" cy="373" rx="6" ry="5" fill="#141820" stroke="#2a3040" stroke-width="0.7"/>
+      <ellipse cx="384" cy="369" rx="6" ry="5" fill="#141820" stroke="#2a3040" stroke-width="0.7"/>
+      <ellipse cx="403" cy="373" rx="6" ry="5" fill="#141820" stroke="#2a3040" stroke-width="0.7"/>
+      <ellipse cx="414" cy="393" rx="6" ry="5" fill="#141820" stroke="#2a3040" stroke-width="0.7"/>
+      <ellipse cx="403" cy="413" rx="6" ry="5" fill="#141820" stroke="#2a3040" stroke-width="0.7"/>
+      <ellipse cx="384" cy="417" rx="6" ry="5" fill="#141820" stroke="#2a3040" stroke-width="0.7"/>
+      <ellipse cx="365" cy="413" rx="6" ry="5" fill="#141820" stroke="#2a3040" stroke-width="0.7"/>
+
+      <!-- Escaleras PA -->
+      <rect x="388" y="312" width="43" height="54" fill="#1e2230" stroke="#3a4050" stroke-width="1"/>
+      <line x1="388" y1="312" x2="431" y2="366" stroke="#3a4050" stroke-width="0.8" stroke-dasharray="3,2"/>
+      <line x1="431" y1="312" x2="388" y2="366" stroke="#3a4050" stroke-width="0.8" stroke-dasharray="3,2"/>
+      <text x="409" y="337" fill="#5a6070" font-family="DM Mono" font-size="8" text-anchor="middle">ESC</text>
+      <text x="409" y="348" fill="#5a6070" font-family="DM Mono" font-size="8" text-anchor="middle">↓ PB</text>
+
+      <!-- Terraza / pasarela -->
+      <text x="276" y="476" fill="rgba(75,126,200,0.35)" font-family="Bebas Neue" font-size="20" text-anchor="middle" letter-spacing="4">TERRAZA / PASARELA</text>
+      <text x="276" y="495" fill="rgba(75,126,200,0.22)" font-family="DM Mono" font-size="8" text-anchor="middle" letter-spacing="2">VISTA AL SHOWROOM · PISO REJILLA/VIDRIO</text>
+      <line x1="122" y1="458" x2="431" y2="458" stroke="#1e2535" stroke-width="0.8" stroke-dasharray="8,4"/>
+      <line x1="122" y1="500" x2="431" y2="500" stroke="#1e2535" stroke-width="0.8" stroke-dasharray="8,4"/>
+
+      <!-- Etiqueta zona oficinas -->
+      <text x="240" y="324" fill="rgba(200,168,75,0.3)" font-family="Bebas Neue" font-size="12" text-anchor="middle" letter-spacing="3">ZONA OFICINAS</text>
+
+      <!-- COTAS PA -->
+      <line x1="110" y1="558" x2="443" y2="558" stroke="#c8a84b" stroke-width="0.9" marker-start="url(#cL)" marker-end="url(#cR)"/>
+      <text x="276" y="555" fill="#c8a84b" font-family="DM Mono" font-size="9" text-anchor="middle">16.65 m</text>
+      <line x1="80" y1="300" x2="80" y2="544" stroke="#c8a84b" stroke-width="0.9" marker-start="url(#cU)" marker-end="url(#cD)"/>
+      <text x="72" y="425" fill="#c8a84b" font-family="DM Mono" font-size="9" text-anchor="middle" transform="rotate(-90,72,425)">~12 m</text>
+      <line x1="452" y1="312" x2="452" y2="420" stroke="#c8a84b" stroke-width="0.8" marker-start="url(#cU)" marker-end="url(#cD)" opacity="0.7"/>
+      <text x="466" y="368" fill="#c8a84b" font-family="DM Mono" font-size="8">~5.5 m</text>
+      <text x="466" y="378" fill="#8a9090" font-family="DM Mono" font-size="7">OFIC.</text>
+      <line x1="452" y1="430" x2="452" y2="544" stroke="#c8a84b" stroke-width="0.8" marker-start="url(#cU)" marker-end="url(#cD)" opacity="0.7"/>
+      <text x="466" y="492" fill="#c8a84b" font-family="DM Mono" font-size="8">~5.7 m</text>
+      <text x="466" y="502" fill="#8a9090" font-family="DM Mono" font-size="7">TERRAZA</text>
+
+      <!-- Norte -->
+      <g transform="translate(800,30)">
+        <circle cx="20" cy="20" r="18" fill="none" stroke="#2a3040" stroke-width="1"/>
+        <path d="M20,4 L25,20 L20,16 L15,20 Z" fill="#c8a84b"/>
+        <path d="M20,36 L25,20 L20,24 L15,20 Z" fill="#3a4050"/>
+        <text x="20" y="10" fill="#c8a84b" font-family="Bebas Neue" font-size="10" text-anchor="middle">N</text>
+      </g>
+
+      <!-- Escala -->
+      <g transform="translate(110,626)">
+        <line x1="0" y1="0" x2="160" y2="0" stroke="#c8a84b" stroke-width="1.5"/>
+        <line x1="0"   y1="-4" x2="0"   y2="4" stroke="#c8a84b" stroke-width="1.5"/>
+        <line x1="80"  y1="-3" x2="80"  y2="3" stroke="#c8a84b" stroke-width="1"/>
+        <line x1="160" y1="-4" x2="160" y2="4" stroke="#c8a84b" stroke-width="1.5"/>
+        <rect x="0" y="-4" width="40" height="4" fill="#c8a84b" opacity="0.5"/>
+        <rect x="80" y="-4" width="40" height="4" fill="#c8a84b" opacity="0.5"/>
+        <text x="0"   y="13" fill="#c8a84b" font-family="DM Mono" font-size="8">0</text>
+        <text x="74"  y="13" fill="#c8a84b" font-family="DM Mono" font-size="8">4 m</text>
+        <text x="150" y="13" fill="#c8a84b" font-family="DM Mono" font-size="8">8 m</text>
+        <text x="58" y="-8" fill="#8a9090" font-family="DM Mono" font-size="7" text-anchor="middle">ESC 1:160 (aprox)</text>
+      </g>
+
+      <!-- Sello -->
+      <rect x="680" y="616" width="160" height="32" fill="#111318" stroke="#1e2229" stroke-width="1" rx="3"/>
+      <text x="760" y="630" fill="#c8a84b" font-family="Bebas Neue" font-size="11" text-anchor="middle" letter-spacing="2">AGENCIA BLINDADOS</text>
+      <text x="760" y="641" fill="#6b7280" font-family="DM Mono" font-size="8" text-anchor="middle">PA · OFICINAS · ESC 1:160</text>
+    </svg>
+  </div>
+
+  <!-- Leyenda -->
+  <div class="legend">
+    <div class="legend-item"><div class="legend-swatch" style="background:#0d1a08;border-color:#5a8040"></div>Polígono Terreno (912 m²)</div>
+    <div class="legend-item"><div class="legend-swatch" style="background:rgba(75,126,200,0.38);border-color:#4b7ec8"></div>Muro Cortina / Vidrio Templado</div>
+    <div class="legend-item"><div class="legend-swatch" style="background:#3a3f4a;border-color:#5a6070"></div>Muro Concreto</div>
+    <div class="legend-item"><div class="legend-swatch" style="background:rgba(75,126,200,0.08)"></div>Showroom / Terraza</div>
+    <div class="legend-item"><div class="legend-swatch" style="background:rgba(200,168,75,0.08);border-color:#c8a84b30"></div>Zona Oficinas</div>
+    <div class="legend-item"><div class="legend-swatch" style="background:#1a2810;border-color:#5a8030"></div>Food Truck (retir. 5m)</div>
+    <div class="legend-item"><div class="legend-swatch" style="background:rgba(90,140,50,0.15);border-color:#3a6020"></div>Zona Barras (frente calle)</div>
+    <div class="legend-item"><div class="legend-swatch" style="background:#16181a;border-color:#4a5058"></div>Caseta Vigilancia 5×4m</div>
+    <div class="legend-item"><div class="legend-swatch" style="background:#0f1620;border-color:#2a3848"></div>Cajones Estacionamiento</div>
+    <div class="legend-item"><div class="legend-swatch" style="background:#131820;border-color:#2a3848"></div>Camino Acceso Trasero</div>
+    <div class="legend-item"><div class="legend-swatch" style="background:#1a2030;border-color:#3a4558"></div>Camioneta Blindada</div>
+    <div class="legend-item"><div class="legend-swatch" style="background:#c8a84b"></div>Vértice / Cota</div>
+  </div>
+</div>
+
+<!-- Ficha técnica -->
+<div class="specs-grid">
+  <div class="spec-card"><div class="spec-label">Terreno Total</div><div class="spec-value">912<span class="spec-unit">m²</span></div></div>
+  <div class="spec-card"><div class="spec-label">Frente × Fondo</div><div class="spec-value">27.65<span class="spec-unit">×33 m</span></div></div>
+  <div class="spec-card"><div class="spec-label">Área Construida</div><div class="spec-value">250<span class="spec-unit">m²</span></div></div>
+  <div class="spec-card"><div class="spec-label">Frente Agencia</div><div class="spec-value">16.65<span class="spec-unit">m</span></div></div>
+  <div class="spec-card"><div class="spec-label">Acceso Vehículos</div><div class="spec-value">5.00<span class="spec-unit">m</span></div></div>
+  <div class="spec-card"><div class="spec-label">Contenedor</div><div class="spec-value">6×2<span class="spec-unit">m</span></div></div>
+  <div class="spec-card"><div class="spec-label">Plantas</div><div class="spec-value">2<span class="spec-unit">niveles</span></div></div>
+  <div class="spec-card"><div class="spec-label">Área Libre</div><div class="spec-value">~662<span class="spec-unit">m²</span></div></div>
+</div>
+
+<script>
+function switchTab(floor, el) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.floor-panel').forEach(p => p.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('fp-' + floor).classList.add('active');
+  const labels = {
+    sitio: 'PLANO DE SITIO – POLÍGONO DEL TERRENO',
+    pb: 'PB – PLANTA BAJA · SHOWROOM',
+    pa: 'PA – PLANTA ALTA · OFICINAS'
+  };
+  document.getElementById('plan-label').textContent = labels[floor];
+}
+</script>
+</body>
+</html>
